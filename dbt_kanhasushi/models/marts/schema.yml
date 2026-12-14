@@ -17,6 +17,11 @@ models:
       - name: unit_price
         tests:
           - not_null
+      - name: variant_id
+        tests:
+          - relationships:
+              to: ref('dim_menu_item')
+              field: variant_id
 
   - name: fact_payments
     description: "Financial transactions and table settlements."
@@ -44,3 +49,21 @@ models:
         tests:
           - unique
           - not_null
+
+  - name: stg_order_item_options
+    columns:
+      - name: order_item_option_id
+        tests: [unique, not_null]
+      - name: order_item_id
+        tests: [not_null]
+
+  - name: stg_payment_items
+    columns:
+      - name: payment_item_id
+        tests: [unique, not_null]
+      - name: payment_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fact_payments')
+              field: payment_id

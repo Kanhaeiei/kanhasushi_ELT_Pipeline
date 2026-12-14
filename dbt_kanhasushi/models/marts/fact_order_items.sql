@@ -21,6 +21,11 @@ SELECT
     items.unit_price,
     items.line_total,
     orders.order_hour_bkk,
-    orders.created_at_bkk
+    orders.created_at_bkk,
+    items.item_name_th,
+    items.item_name_en,
+    items.variant_name_th,
+    items.variant_name_en,
+    items.has_name_snapshot
 FROM items
 JOIN orders ON items.order_id = orders.order_id

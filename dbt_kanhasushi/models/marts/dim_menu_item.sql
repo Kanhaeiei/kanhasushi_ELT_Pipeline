@@ -12,5 +12,8 @@ SELECT
     regular_price,
     special_price,
     effective_price,
-    is_active
+    is_active,
+    is_recommended,
+    revision,
+    is_source_deleted
 FROM {{ ref('stg_menu_items') }}

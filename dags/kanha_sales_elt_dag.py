@@ -24,18 +24,19 @@ default_args = {
     schedule_interval="30 3 * * *",  # 03:30 UTC = 10:30 Bangkok Time (UTC+7)
     start_date=datetime(2026, 1, 1),
     catchup=False,
+    max_active_runs=1,
     tags=["kanhasushi", "sales", "elt", "dbt"],
 )
 def kanhasushi_elt_pipeline():
 
-    @task()
+    @task(max_active_tis_per_dag=1)
     def extract_and_load():
         """Extract incremental delta from Supabase and load into raw schema"""
         import sys
         if "/opt/airflow" not in sys.path:
             sys.path.insert(0, "/opt/airflow")
         from scripts.extract_supabase import run_extraction
-        run_extraction(watermark_lookback_days=3)
+        run_extraction(watermark_lookback_days=10)
 
     @task()
     def dbt_run_staging():

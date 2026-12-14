@@ -23,7 +23,10 @@ SELECT
     v.regular_price,
     v.special_price,
     COALESCE(v.special_price, v.regular_price) AS effective_price,
-    v.is_available AND m.is_available AS is_active
+    v.is_available AND m.is_available AND NOT v._source_deleted AND NOT m._source_deleted AS is_active,
+    m.is_recommended,
+    m.revision,
+    m._source_deleted OR v._source_deleted AS is_source_deleted
 FROM variants v
 JOIN items m ON v.menu_item_id = m.id
 LEFT JOIN categories c ON m.category_id = c.id

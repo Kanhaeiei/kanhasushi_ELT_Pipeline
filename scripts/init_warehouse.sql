@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS raw.menu_items (
     name JSONB,
     image_url TEXT,
     is_available BOOLEAN,
+    is_recommended BOOLEAN,
+    revision INTEGER,
     _ingested_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -82,6 +84,7 @@ CREATE TABLE IF NOT EXISTS raw.customer_sessions (
     created_at TIMESTAMP,
     session_token TEXT,
     expires_at TIMESTAMP WITH TIME ZONE,
+    revoked_at TIMESTAMP WITH TIME ZONE,
     _ingested_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -105,6 +108,8 @@ CREATE TABLE IF NOT EXISTS raw.order_items (
     quantity INT,
     price_at_order NUMERIC(10,2),
     note TEXT,
+    menu_item_name JSONB,
+    variant_name JSONB,
     _ingested_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -159,6 +164,19 @@ CREATE TABLE IF NOT EXISTS raw.activity_logs (
 );
 
 -- Grant privileges
+-- Keep fresh installations aligned with the additive migration in scripts/migrations.
+ALTER TABLE raw.categories ADD COLUMN IF NOT EXISTS _source_deleted BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE raw.menu_items ADD COLUMN IF NOT EXISTS _source_deleted BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE raw.menu_item_variants ADD COLUMN IF NOT EXISTS _source_deleted BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE raw.menu_item_option_groups ADD COLUMN IF NOT EXISTS _source_deleted BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE raw.menu_item_options ADD COLUMN IF NOT EXISTS _source_deleted BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE raw.tables ADD COLUMN IF NOT EXISTS _source_deleted BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE raw.account ADD COLUMN IF NOT EXISTS _source_deleted BOOLEAN NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS raw.extraction_state (
+    pipeline TEXT PRIMARY KEY,
+    completed_through TIMESTAMPTZ NOT NULL
+);
+
 GRANT ALL ON SCHEMA raw TO kanha_admin;
 GRANT ALL ON SCHEMA staging TO kanha_admin;
 GRANT ALL ON SCHEMA analytics TO kanha_admin;

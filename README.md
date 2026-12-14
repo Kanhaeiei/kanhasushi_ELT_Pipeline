@@ -92,6 +92,15 @@ This pipeline applies a **10:00 AM Bangkok Time (UTC+7)** cutoff:
 * Orders placed between `00:00` and `09:59` on Saturday morning belong to **Friday's shift**.
 * Shift rollover occurs cleanly at **10:00 AM**.
 
+## Incremental Checkpointing & Data Integrity
+
+* **Durable Checkpoint (`raw.extraction_state`):** Each successful extraction commits raw data and advances `completed_through` atomically in a single PostgreSQL transaction (using an advisory lock to prevent concurrent runs). Each run starts from the earlier of `now - 10 days` and `completed_through - 1 day`, so outages longer than 10 days recover automatically without data gaps.
+* **Explicit Source Contract:** Extraction enforces explicit column lists, UUID-ordered pagination, exact page-count checks, and warehouse schema validation before writing (`scripts/migrations/20261113_source_schema.sql`).
+* **Soft-Delete & Child Reconciliation:** Master records absent from a full snapshot are marked `_source_deleted = true` to preserve historical joins; recent and unpaid orders are rechecked by ID, and child tables (`order_items`, `order_item_options`, `payment_items`) are replaced atomically per fetched parent scope.
+* **Automated Quality Gates:** dbt marts are rebuilt cleanly from raw/staging layers on every run, verified by 36 automated tests (including `sales_integrity` and `snapshot_and_receipt_regression`) alongside Python unit and warehouse regression tests (`scripts/test_extraction.py`, `scripts/test_extraction_warehouse.py`).
+
+---
+
 ## Some Photo about my project
 <img width="1850" height="978" alt="image" src="https://github.com/user-attachments/assets/d4b83b53-b302-4871-acba-843a51a4b6fd" />
 <img width="1844" height="969" alt="image" src="https://github.com/user-attachments/assets/1c404172-5afc-40f5-b1d6-3282b326e825" />

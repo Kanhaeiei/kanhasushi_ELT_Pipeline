@@ -1,4 +1,4 @@
-version: '3.8'
+name: kanhasushi-elt
 
 x-airflow-common: &airflow-common
   image: apache/airflow:2.9.2-python3.11
@@ -99,4 +99,8 @@ services:
 
 volumes:
   warehouse_data:
+    external: true
+    name: kanhasushi-elt_warehouse_data
   metabase_data:
+    external: true
+    name: kanhasushi-elt_metabase_data
